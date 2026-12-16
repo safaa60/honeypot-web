@@ -11,7 +11,10 @@
     scan:       { label: "Repérage / exploration",        color: "#7a8aa6" },
     login:      { label: "Mot de passe tenté",            color: "#2bff88" },
   };
-  const cfg = await fetch("/config").then(r => r.json());
+  // HP_DEMO : version statique (GitHub Pages) qui simule le trafic dans le navigateur.
+  const STATIC_DEMO = window.HP_DEMO || null;
+  const BASE = STATIC_DEMO ? "" : "/static/";
+  const cfg = STATIC_DEMO ? STATIC_DEMO.config : await fetch("/config").then(r => r.json());
   if (cfg.demo) document.getElementById("demo-badge").classList.remove("hidden");
 
   const $ = id => document.getElementById(id);
@@ -30,7 +33,7 @@
   const map = L.map("map", { zoomControl: false, attributionControl: false, zoomSnap: 0.1, minZoom: 1, maxZoom: 6 });
   const fit = () => { map.invalidateSize(); map.fitBounds([[-50, -160], [75, 175]], { padding: [6, 6] }); };
   fit(); window.addEventListener("resize", fit);
-  const topo = await fetch("/static/vendor/countries-50m.json").then(r => r.json());
+  const topo = await fetch(BASE + "vendor/countries-50m.json").then(r => r.json());
   const world = topojson.feature(topo, topo.objects.countries);
   world.features = world.features.filter(f => f.id !== "010"); // sans l'Antarctique
   const unwrap = ring => { for (let i = 1; i < ring.length; i++) {
@@ -184,20 +187,25 @@
   }
 
   // ---- WebSocket avec reconnexion ----------------------------------------
+  function onData(d) {
+    if (d.history) {
+      $("feed").replaceChildren();
+      d.history.forEach(e => { if (e.type === "http") pathCat[e.path] = e.cat; feed(e, false); });
+      if (d.history.length) showNow(d.history[d.history.length - 1]);
+    }
+    if (d.event) handle(d.event);
+    if (d.stats) renderStats(d.stats);
+  }
   function connect() {
+    if (STATIC_DEMO) {
+      $("conn").textContent = "LIVE"; $("conn").className = "badge on";
+      STATIC_DEMO.start(onData);
+      return;
+    }
     const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
     ws.onopen = () => { $("conn").textContent = "LIVE"; $("conn").className = "badge on"; };
     ws.onclose = () => { $("conn").textContent = "hors ligne"; $("conn").className = "badge off"; setTimeout(connect, 2000); };
-    ws.onmessage = m => {
-      const d = JSON.parse(m.data);
-      if (d.history) {
-        $("feed").replaceChildren();
-        d.history.forEach(e => { if (e.type === "http") pathCat[e.path] = e.cat; feed(e, false); });
-        if (d.history.length) showNow(d.history[d.history.length - 1]);
-      }
-      if (d.event) handle(d.event);
-      if (d.stats) renderStats(d.stats);
-    };
+    ws.onmessage = m => onData(JSON.parse(m.data));
   }
   connect();
 })();

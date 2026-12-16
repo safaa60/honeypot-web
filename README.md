@@ -2,6 +2,8 @@
 
 Un **faux site WordPress** (avec un faux phpMyAdmin et un faux fichier `.env`) qui attire les robots du monde entier. Chaque URL qu'ils testent (`/wp-login.php`, `/.env`, `/phpmyadmin/`, `/shell.php`…) s'affiche **en temps réel sur une carte du monde**, avec le pays, l'outil utilisé et les mots de passe essayés.
 
+**👉 Démo en ligne (données simulées) : https://safaa60.github.io/honeypot-web/**
+
 ![Aperçu du dashboard en mode démo](docs/apercu-dashboard.png)
 
 - **Le piège** (`trap/`) : un petit serveur Python qui imite un vieux WordPress 5.8 sur Apache/PHP. Il enregistre chaque requête et chaque mot de passe envoyé aux faux formulaires (`wp-login.php`, `xmlrpc.php`, phpMyAdmin). **Rien n'est jamais exécuté** : ce sont des pages en dur.
@@ -254,7 +256,8 @@ docker compose exec dashboard sh -c "cat /data/events-*.jsonl" | jq -r 'select(.
 ```
 trap/        le faux WordPress / phpMyAdmin (trap.py, Dockerfile)
 dashboard/   serveur web + WebSocket (app.py), démo (demo.py), rapport (rapport.py), interface (static/)
-docs/        aperçus
+docs/        aperçus, post LinkedIn
+demo-en-ligne/  version 100 % navigateur du dashboard (GitHub Pages, trafic simulé)
 geoip/       emplacement de GeoLite2-City.mmdb (facultatif)
 ```
 
