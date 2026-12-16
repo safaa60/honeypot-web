@@ -1,3 +1,33 @@
+# Post LinkedIn PRÊT À COLLER (avec la vidéo démo, avant les vrais chiffres)
+
+**Voici ce que les robots cherchent sur un site web. En direct.** 🕸️
+
+Après mon honeypot SSH (merci pour vos retours 🙏), j'ai voulu voir l'autre côté : ce que les bots tentent sur un **site web**.
+
+J'ai donc codé un faux site WordPress, avec un faux phpMyAdmin et un faux fichier .env. Il ne fait qu'une chose : enregistrer chaque visite.
+
+Sur la carte, chaque arc est une requête :
+📂 /.env et /.git/config pour voler des mots de passe et des clés d'API
+🔑 /wp-login.php et xmlrpc.php pour tester des mots de passe en boucle
+💥 des failles connues (PHPUnit, routeurs, Apache…) qui n'ont même rien à voir avec WordPress
+🧰 et l'outil utilisé : python-requests, Go, curl, scanners…
+
+Côté technique :
+• Faux site en Python (aiohttp) : rien n'est exécuté, les « secrets » sont inventés
+• Dashboard temps réel : WebSocket + carte Leaflet + géolocalisation des IP
+• Docker durci (lecture seule, non root, Internet coupé), hébergeable gratuitement
+• IP masquées, et aucune contre-attaque : la plupart de ces machines sont elles-mêmes victimes
+
+La vidéo est en mode démo. Le vrai serveur part en ligne cette semaine et je le laisse tourner 30 jours. Rendez-vous dans un mois pour le rapport complet avec les vrais chiffres 📊
+
+Le code est en libre accès 👉 https://github.com/safaa60/honeypot-web
+
+D'après vous, quelle URL arrivera en n°1 ? 👇
+
+#cybersécurité #honeypot #wordpress #blueteam #python #threatintelligence #ynov
+
+---
+
 # Post LinkedIn n°1 · le lancement (après 24 à 72 h de collecte)
 
 > Remplace les [crochets] par tes vrais chiffres (dashboard, ou `docker compose run --rm rapport` puis `rapport-sortie/chiffres.json`).
@@ -42,7 +72,7 @@ J'ai codé un honeypot web : un faux WordPress qui enregistre chaque URL testée
 
 Python + WebSocket + Leaflet, Docker durci, hébergeable gratuitement. Ici en mode démo : le vrai déploiement tourne, les vrais chiffres arrivent dans quelques jours 👀
 
-Code 👉 [lien]
+Code 👉 https://github.com/safaa60/honeypot-web
 
 #cybersécurité #honeypot #python #blueteam
 
@@ -67,7 +97,7 @@ Code 👉 [lien]
 2️⃣ xmlrpc.php désactivé et limite de tentatives de connexion
 3️⃣ Mises à jour : la moitié des exploits visent des failles de plusieurs années
 
-Le rapport complet et le code sont sur mon GitHub 👉 [lien]
+Le rapport complet et le code sont sur mon GitHub 👉 https://github.com/safaa60/honeypot-web
 
 #cybersécurité #honeypot #threatintelligence #blueteam #wordpress
 
