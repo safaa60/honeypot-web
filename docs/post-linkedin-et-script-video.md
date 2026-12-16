@@ -20,6 +20,7 @@ Côté technique :
 
 La vidéo est en mode démo. Le vrai serveur part en ligne cette semaine et je le laisse tourner 30 jours. Rendez-vous dans un mois pour le rapport complet avec les vrais chiffres 📊
 
+Testez la démo en direct 👉 https://safaa60.github.io/honeypot-web/
 Le code est en libre accès 👉 https://github.com/safaa60/honeypot-web
 
 D'après vous, quelle URL arrivera en n°1 ? 👇
