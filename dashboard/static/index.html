@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Honeypot web · ce que les bots cherchent</title>
+<link rel="stylesheet" href="/static/vendor/leaflet.css">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="live-dot"></span> <b>HONEYPOT WEB</b> <span class="muted">// faux WordPress · ce que les bots cherchent, en direct</span></div>
+  <div class="right">
+    <span id="demo-badge" class="badge hidden">MODE DÉMO · données simulées</span>
+    <span id="conn" class="badge off">hors ligne</span>
+    <span id="clock" class="muted"></span>
+  </div>
+</header>
+
+<main>
+  <div class="left">
+    <div id="map-wrap">
+      <div id="map"></div>
+      <div id="now" class="now">
+        <div class="now-lbl">dernière requête</div>
+        <div class="now-line"><span id="now-method"></span> <span id="now-path">en attente…</span></div>
+        <div id="now-meta" class="now-meta"></div>
+      </div>
+      <div id="legend" class="legend"></div>
+    </div>
+    <div class="cards">
+      <section><h3>Pays d'origine</h3><ol id="top-countries" class="bars"></ol></section>
+      <section><h3>Outils utilisés</h3><ol id="top-tools" class="list"></ol></section>
+      <section><h3>Identifiants testés</h3><ol id="top-creds" class="list creds"></ol></section>
+      <section><h3>Heure des attaques <span class="muted small">(heure de Paris)</span></h3><div id="hours" class="hours"></div><div class="hours-axis"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>23h</span></div></section>
+    </div>
+  </div>
+
+  <aside>
+    <section class="kpis">
+      <div><span id="k-req" class="big">0</span><span class="lbl">requêtes</span></div>
+      <div><span id="k-ips" class="big">0</span><span class="lbl">IP uniques</span></div>
+      <div><span id="k-cc" class="big">0</span><span class="lbl">pays</span></div>
+      <div><span id="k-pw" class="big">0</span><span class="lbl">mots de passe</span></div>
+    </section>
+    <section>
+      <h3>Ce qu'ils cherchent</h3>
+      <ol id="cats" class="bars cats"></ol>
+    </section>
+    <section>
+      <h3>URL les plus testées</h3>
+      <ol id="top-paths" class="list paths"></ol>
+    </section>
+    <section class="feed-wrap">
+      <h3>Flux en direct <span id="k-rate" class="muted small"></span></h3>
+      <ul id="feed"></ul>
+    </section>
+  </aside>
+</main>
+
+<footer class="muted">Faux site, rien n'est exécuté · faux secrets inventés · IP masquées · projet défensif et pédagogique · fond de carte Natural Earth</footer>
+
+<script src="/static/vendor/leaflet.js"></script>
+<script src="/static/vendor/topojson-client.min.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

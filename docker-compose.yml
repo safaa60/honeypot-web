@@ -1,0 +1,81 @@
+# Honeypot web (faux WordPress / phpMyAdmin) + carte live
+#   Réel    : docker compose up -d --build
+#   Démo    : DEMO=1 docker compose up -d --build dashboard
+#   Rapport : docker compose run --rm rapport
+services:
+  trap:
+    build: ./trap
+    restart: unless-stopped
+    ports:
+      # Port 80 public -> faux site. Rien d'autre n'est exposé.
+      - "${TRAP_PORT:-80}:8080"
+    networks: [trap-net]            # réseau à part, pour pouvoir lui couper Internet
+    volumes:
+      - trap-data:/data
+    environment:
+      SITE_NAME: ${SITE_NAME:-Atelier Lumen}
+      MAX_DAY_MB: ${MAX_DAY_MB:-300}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:size=8m"]
+    mem_limit: 256m
+    pids_limit: 64
+    cpus: 0.5
+    logging: &logs
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  dashboard:
+    build: ./dashboard
+    restart: unless-stopped
+    ports:
+      # Uniquement en local : on y accède par un tunnel SSH (voir README).
+      - "127.0.0.1:${DASH_PORT:-8080}:8080"
+    volumes:
+      - trap-data:/data:ro           # lecture seule : le dashboard ne touche pas aux journaux
+      - dash-state:/state            # cache de géolocalisation (sert aussi au rapport)
+      - ./geoip:/geoip:ro            # facultatif : GeoLite2-City.mmdb
+    environment:
+      DEMO: ${DEMO:-0}
+      DEMO_RATE: ${DEMO_RATE:-1.5}
+      MASK_IPS: ${MASK_IPS:-1}
+      HONEYPOT_LAT: ${HONEYPOT_LAT:-48.8566}
+      HONEYPOT_LON: ${HONEYPOT_LON:-2.3522}
+      HONEYPOT_LABEL: ${HONEYPOT_LABEL:-Honeypot · Paris}
+      TZ_DISPLAY: ${TZ_DISPLAY:-Europe/Paris}
+      DASH_USER: ${DASH_USER:-}
+      DASH_PASS: ${DASH_PASS:-}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:size=8m"]
+    mem_limit: 384m
+    pids_limit: 64
+    logging: *logs
+
+  # Rapport « 30 jours » : ne tourne que quand on le lance (docker compose run --rm rapport)
+  rapport:
+    build: ./dashboard
+    profiles: ["rapport"]
+    command: ["python", "rapport.py", "--data", "/data", "--geo-cache", "/state/geo-cache.json", "--out", "/out"]
+    user: "${RAPPORT_UID:-1000}:${RAPPORT_GID:-1000}"   # ton utilisateur (ubuntu = 1000)
+    volumes:
+      - trap-data:/data:ro
+      - dash-state:/state:ro
+      - ./geoip:/geoip:ro
+      - ./rapport-sortie:/out
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:size=64m"]
+
+volumes:
+  trap-data:
+  dash-state:
+
+networks:
+  trap-net:
+    ipam:
+      config:
+        - subnet: 172.31.0.0/24    # utilisé par la règle DOCKER-USER du README
